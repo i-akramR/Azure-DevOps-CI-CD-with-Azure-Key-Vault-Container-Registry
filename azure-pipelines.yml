@@ -7,32 +7,36 @@ pool: AzureLab-Pool
 variables:
   imageRepository: 'contoso-app'
 
-steps:
 
+stages:
+  - stage:
 
-# Step 1: Retrieve secret
-- task: AzureKeyVault@2
-  displayName: 'Get secrets from Key Vault'
-  inputs:
-    azureSubscription: 'sc-azure-dev'
-    KeyVaultName: 'kv-ctslab-ar'
-    SecretsFilter: 'dbpassword'
-    RunAsPreJob: false
+    jobs:
+    - job:
+      steps:
+      # Step 1: Retrieve secret
+      - task: AzureKeyVault@2
+        displayName: 'Get secrets from Key Vault'
+        inputs:
+          azureSubscription: 'sc-azure-dev'
+          KeyVaultName: 'kv-ctslab-ar'
+          SecretsFilter: 'dbpassword'
+          RunAsPreJob: false
 
-# Step 2: Verify secret
+      # Step 2: Verify secret
 
-- task: PowerShell@2
-  displayName: 'Diagnose Key Vault secret variable'
-  inputs:
-    targetType: 'inline'
-    script: |
-      if ([string]::IsNullOrEmpty($env:DB_PASSWORD)) {
-          Write-Host "FAILED: DB_PASSWORD is empty."
-          exit 1
-      }
+      - task: PowerShell@2
+        displayName: 'Diagnose Key Vault secret variable'
+        inputs:
+          targetType: 'inline'
+          script: |
+            if ([string]::IsNullOrEmpty($env:DB_PASSWORD)) {
+                Write-Host "FAILED: DB_PASSWORD is empty."
+                exit 1
+            }
 
-      Write-Host "SUCCESS: Secret variable is available."
-      Write-Host "Secret length: $($env:DB_PASSWORD.Length)"
-  env:
-    DB_PASSWORD: $(dbpassword)
+            Write-Host "SUCCESS: Secret variable is available."
+            Write-Host "Secret length: $($env:DB_PASSWORD.Length)"
+        env:
+          DB_PASSWORD: $(dbpassword)
 
