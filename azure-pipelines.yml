@@ -20,16 +20,19 @@ steps:
     RunAsPreJob: false
 
 # Step 2: Verify secret
-- task: Bash@3
-  displayName: 'Verify Key Vault secret'
+
+- task: PowerShell@2
+  displayName: 'Diagnose Key Vault secret variable'
   inputs:
     targetType: 'inline'
     script: |
-      if [ -z "$DB_PASSWORD" ]; then
-        echo "Secret retrieval failed"
-        exit 1
-      fi
+      if ([string]::IsNullOrEmpty($env:DB_PASSWORD)) {
+          Write-Host "FAILED: DB_PASSWORD is empty."
+          exit 1
+      }
 
-      echo "SUCCESS: Key Vault secret retrieved."
+      Write-Host "SUCCESS: Secret variable is available."
+      Write-Host "Secret length: $($env:DB_PASSWORD.Length)"
   env:
     DB_PASSWORD: $(dbpassword)
+
