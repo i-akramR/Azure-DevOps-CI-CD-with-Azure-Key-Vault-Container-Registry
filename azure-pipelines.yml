@@ -9,16 +9,17 @@ variables:
 
 steps:
 
-# Step 1: Retrieve secret from Azure Key Vault
+
+# Step 1: Retrieve secret
 - task: AzureKeyVault@2
   displayName: 'Get secrets from Key Vault'
   inputs:
     azureSubscription: 'sc-azure-dev'
     KeyVaultName: 'kv-ctslab-ar'
-    SecretsFilter: 'db-password'
+    SecretsFilter: 'dbpassword'
     RunAsPreJob: false
 
-# Step 2: Verify secret was retrieved without printing it
+# Step 2: Verify secret
 - task: Bash@3
   displayName: 'Verify Key Vault secret'
   inputs:
@@ -31,17 +32,4 @@ steps:
 
       echo "SUCCESS: Key Vault secret retrieved."
   env:
-    DB_PASSWORD: $(db-password)
-
-
-# Step 3: Build and push Docker image to ACR
-- task: Docker@2
-  displayName: 'Build and push Docker image'
-  inputs:
-    command: 'buildAndPush'
-    containerRegistry: 'sc-acr-dev'
-    repository: '$(imageRepository)'
-    Dockerfile: '$(Build.SourcesDirectory)/Dockerfile'
-    tags: |
-      $(Build.BuildId)
-      latest
+    DB_PASSWORD: $(dbpassword)
