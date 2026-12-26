@@ -28,9 +28,11 @@ steps:
         echo "Secret retrieval failed"
         exit 1
       fi
-      echo "Key Vault secret retrieved successfully."
+
+      echo "SUCCESS: Key Vault secret retrieved."
   env:
     DB_PASSWORD: $(db-password)
+
 
 # Step 3: Build and push Docker image to ACR
 - task: Docker@2
