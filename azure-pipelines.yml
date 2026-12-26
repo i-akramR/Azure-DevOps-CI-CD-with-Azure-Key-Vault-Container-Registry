@@ -16,7 +16,7 @@ steps:
   inputs:
     azureSubscription: 'sc-azure-dev'
     KeyVaultName: 'kv-ctslab-ar'
-    SecretsFilter: 'db-password'
+    SecretsFilter: 'dbpassword'
     RunAsPreJob: false
 
 # Step 2: Verify secret
@@ -32,4 +32,4 @@ steps:
 
       echo "SUCCESS: Key Vault secret retrieved."
   env:
-    DB_PASSWORD: $(db-password)
+    DB_PASSWORD: $(dbpassword)
