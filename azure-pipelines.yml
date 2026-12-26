@@ -11,8 +11,9 @@ variables:
 stages:
   - stage:
 
-    jobs:
-    - job:
+    jobs: 
+    - job: RetrieveSecret
+      displayName: Retrieve secret
       steps:
       # Step 1: Retrieve secret
       - task: AzureKeyVault@2
@@ -40,3 +41,16 @@ stages:
         env:
           DB_PASSWORD: $(dbpassword)
 
+    - job: DockerJob
+      displayName: Build and push Docker image
+      steps:
+      - task: Docker@2
+        displayName: 'Build and push Docker image'
+        inputs:
+          command: 'buildAndPush'
+          containerRegistry: 'sc-acr-dev'
+          repository: '$(imageRepository)'
+          Dockerfile: '$(Build.SourcesDirectory)/Dockerfile'
+          tags: |
+            $(Build.BuildId)
+            latest
